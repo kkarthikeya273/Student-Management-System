@@ -1,78 +1,37 @@
-# Student Management System
+# Cloud-Based Student Management System
 
-A Java Servlet + HTML5/CSS3 + JavaScript + MySQL web application for managing student records. It includes an admin login and full CRUD (Create, Read, Update, Delete) operations.
+A Java Servlet web application for managing student records, with optional AWS cloud integration. The application uses HTML5, CSS3, JavaScript, Java 17, MySQL, and Jakarta Servlets.
 
 ## Features
-- Admin login and logout using an HTTP session
-- Add, list, search, update and delete student records
-- MySQL persistence using JDBC and prepared statements
-- Responsive HTML/CSS dashboard
-- Duplicate email validation
+
+- Admin login/logout and student CRUD (create, read, update, delete)
+- Student records stored in MySQL; configure Amazon RDS for MySQL for a managed cloud database
+- Optional student-document upload to a private Amazon S3 bucket (PDF/JPG/PNG, up to 5 MB)
+- AWS SDK for Java v2 uses the default credential provider chain (recommended: an EC2 IAM instance role)
+- Tomcat logs can be forwarded to Amazon CloudWatch using the included agent configuration
+- Environment-based configuration; no AWS access keys or database passwords are stored in source code
 
 ## Technology stack
-- Java 17
-- Jakarta Servlet 6
-- Apache Tomcat 10.1+
+
+- Java 17, Jakarta Servlet 6, Apache Tomcat 10.1+
+- HTML5, CSS3, JavaScript
+- MySQL 8+ / Amazon RDS for MySQL
+- AWS SDK for Java 2.x, Amazon S3, IAM, EC2, CloudWatch
 - Maven
-- MySQL 8+
-- HTML5, CSS3 and JavaScript
-
-## Requirements
-Install JDK 17+, Apache Maven, MySQL 8+, and Apache Tomcat 10.1+. Eclipse IDE for Enterprise Java and Web Developers is recommended.
-
-## Database setup
-1. Start MySQL.
-2. Open MySQL Workbench or a MySQL terminal.
-3. Run the complete `database.sql` script.
-4. By default the application connects to `jdbc:mysql://localhost:3306/student_management`, username `root`, and an empty password.
-
-If your MySQL credentials differ, set these environment variables before starting Tomcat:
-- `DB_URL` (optional; defaults to the URL above)
-- `DB_USER` (defaults to `root`)
-- `DB_PASSWORD` (defaults to empty)
-
-## Admin login
-Default demo credentials:
-- Username: `admin`
-- Password: `admin123`
-
-For anything beyond local demonstration, change these values using environment variables:
-- `ADMIN_USERNAME`
-- `ADMIN_PASSWORD`
-
-This starter project uses a simple environment-configured demo admin login. It is intended for learning and portfolio demonstration, not production deployment. A production application should store hashed passwords, add CSRF protection, enforce HTTPS, and use stronger session/security settings.
-
-## Run with Maven and Tomcat
-1. Import this folder into Eclipse as an **Existing Maven Project**.
-2. Confirm the project uses JDK 17.
-3. Run `mvn clean package` from the project folder.
-4. The WAR file will be created at `target/student-management-system.war`.
-5. Deploy that WAR to Apache Tomcat 10.1+ (or add the project to Tomcat from Eclipse).
-6. Start Tomcat and open `http://localhost:8080/student-management-system/`.
-
-The login page is `index.html`. After login, the dashboard opens automatically.
-
-## Push to GitHub
-1. Create a new **Public** repository on GitHub named `student-management-system`. Do not add a README or `.gitignore` if you are uploading this folder as-is.
-2. Extract the ZIP file on your computer.
-3. Open the extracted folder in GitHub Desktop, choose **Create a repository**, or use a terminal in this folder:
-   ```bash
-   git init
-   git add .
-   git commit -m "Add Student Management System"
-   git branch -M main
-   git remote add origin https://github.com/YOUR-USERNAME/student-management-system.git
-   git push -u origin main
-   ```
-4. Replace `YOUR-USERNAME` with your GitHub username.
 
 ## Project structure
+
 ```text
 Student-Management-System/
 ├── pom.xml
 ├── database.sql
 ├── README.md
+├── CLOUD_DEPLOYMENT.md
+├── .env.example
 ├── .gitignore
+├── deployment/aws/
+│   ├── s3-upload-policy.json
+│   └── cloudwatch-agent.json
 └── src/main/
     ├── java/com/example/sms/
     │   ├── ApiServlet.java
@@ -83,3 +42,31 @@ Student-Management-System/
         ├── style.css
         └── app.js
 ```
+
+## Run locally
+
+Requirements: JDK 17+, Maven, MySQL 8+, and Apache Tomcat 10.1+.
+
+1. Create the database by running `database.sql` in MySQL Workbench or a MySQL terminal.
+2. Configure `DB_URL`, `DB_USER`, `DB_PASSWORD`, `ADMIN_USERNAME`, and `ADMIN_PASSWORD` for Tomcat. For a local demo, the database defaults are `jdbc:mysql://localhost:3306/student_management`, user `root`, and an empty password. Change the demo admin password before use.
+3. Build with `mvn clean package`.
+4. Deploy `target/student-management-system.war` to Tomcat 10.1+.
+5. Open `http://localhost:8080/student-management-system/`.
+
+The sample login defaults are `admin` / `admin123` only for local demonstration. Set your own `ADMIN_USERNAME` and strong `ADMIN_PASSWORD` before deployment.
+
+## Enable AWS cloud features
+
+The project is cloud-ready but **is not automatically deployed or connected to an AWS account**. To enable cloud services:
+
+1. Create Amazon RDS for MySQL and set `DB_URL`, `DB_USER`, and `DB_PASSWORD` to the RDS connection details.
+2. Create a private S3 bucket with Block Public Access enabled. Set `AWS_REGION` and `S3_BUCKET`.
+3. Attach an EC2 IAM role with the least-privilege permissions in `deployment/aws/s3-upload-policy.json` (replace the bucket placeholder). The application uses the role credentials automatically; do not put access keys in code.
+4. Deploy the WAR to Tomcat on EC2.
+5. Install the CloudWatch Agent and apply `deployment/aws/cloudwatch-agent.json` to collect Tomcat logs.
+
+See [CLOUD_DEPLOYMENT.md](CLOUD_DEPLOYMENT.md) for detailed AWS setup, networking, security groups, and verification steps. `.env.example` lists the environment variables; copy values into your server configuration, but never commit real secrets.
+
+## Important security note
+
+This is an educational project, not production-ready software. Before handling real student information, add password hashing and a proper identity provider, CSRF protection, secure HTTPS session cookies, authorization roles, malware scanning for uploads, audit logging, backups, and privacy/retention controls. Keep the S3 bucket private. Do not upload real student data, credentials, `.env` files, or AWS access keys to GitHub.
